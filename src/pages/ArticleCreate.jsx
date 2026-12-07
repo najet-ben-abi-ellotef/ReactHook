@@ -12,9 +12,51 @@ export default function ArticleCreate() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
+    const [loadingAI, setLoadingAI] = useState(false);
 
     const navigate = useNavigate();
 
+    // Générer un brouillon avec Gemini
+    const handleGenererIA = async () => {
+
+        setError('');
+        setSuccess('');
+
+        if (!title.trim() || title.trim().length < 3) {
+            setError('Le titre doit contenir au moins 3 caractères.');
+            return;
+        }
+
+        try {
+            setLoadingAI(true);
+
+            const res = await api.post('/ai/draft', {
+                titre: title.trim()
+            });
+
+            setContent(res.data.brouillon);
+
+            setSuccess('Brouillon généré avec succès par Gemini !');
+
+        } catch (err) {
+            console.error('Erreur Gemini :', err);
+
+            if (err.response?.status === 401) {
+                setError('Session expirée. Veuillez vous reconnecter.');
+                setTimeout(() => navigate('/login'), 1500);
+            } else {
+                setError(
+                    err.response?.data?.message ||
+                    'Erreur lors de la génération du brouillon.'
+                );
+            }
+
+        } finally {
+            setLoadingAI(false);
+        }
+    };
+
+    // Publier un article
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -133,6 +175,25 @@ export default function ArticleCreate() {
                             resize: 'vertical'
                         }}
                     />
+
+                    <button
+                        type="button"
+                        onClick={handleGenererIA}
+                        disabled={loadingAI || loading}
+                        style={{
+                            marginTop: '12px',
+                            backgroundColor: '#7c3aed',
+                            color: 'white',
+                            padding: '10px 18px',
+                            border: 'none',
+                            borderRadius: '6px',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        {loadingAI
+                            ? 'Génération en cours...'
+                            : '✨ Générer un brouillon avec Gemini'}
+                    </button>
                 </div>
 
                 {error && (
@@ -145,7 +206,7 @@ export default function ArticleCreate() {
 
                 <button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || loadingAI}
                     className="btn-primary"
                 >
                     {loading ? 'Publication...' : 'Publier l’article'}

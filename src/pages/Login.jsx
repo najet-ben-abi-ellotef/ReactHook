@@ -1,6 +1,8 @@
 
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { loginSuccess } from '../redux/authSlice';
 import api from '../services/api';
 
 export default function Login() {
@@ -11,6 +13,7 @@ export default function Login() {
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -25,19 +28,19 @@ export default function Login() {
                 password
             });
 
-            // Récupération du token JWT
-            localStorage.setItem('token', res.data.token);
-
             // Récupération des informations utilisateur
-            localStorage.setItem(
-                'user',
-                JSON.stringify({
-                    _id: res.data._id,
-                    name: res.data.name,
-                    email: res.data.email,
-                    role: res.data.role
-                })
-            );
+            const user = {
+                _id: res.data._id,
+                name: res.data.name,
+                email: res.data.email,
+                role: res.data.role
+            };
+
+            // Enregistrement du token et de l'utilisateur dans Redux
+            dispatch(loginSuccess({
+                token: res.data.token,
+                user: user
+            }));
 
             // Redirection après connexion
             navigate('/nouveau');
@@ -107,7 +110,7 @@ export default function Login() {
                     {loading ? 'Connexion...' : 'Se connecter'}
                 </button>
 
-                        </form>
+            </form>
 
             <p style={{ marginTop: '20px' }}>
                 Vous n'avez pas encore de compte ?
@@ -120,4 +123,3 @@ export default function Login() {
         </div>
     );
 }
-   

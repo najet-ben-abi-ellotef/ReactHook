@@ -1,8 +1,20 @@
 
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { logout } from '../redux/authSlice';
 
 export default function Navbar() {
+
+  const user = useSelector((state) => state.auth.user);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/login');
+  };
+
   return (
     <header
       style={{
@@ -25,7 +37,7 @@ export default function Navbar() {
           </h1>
         </div>
 
-        <nav style={{ display: 'flex', gap: '8px' }}>
+        <nav style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
 
           <NavLink
             to="/"
@@ -55,23 +67,41 @@ export default function Navbar() {
             + Publier
           </NavLink>
 
-          <NavLink
-            to="/login"
-            className={({ isActive }) =>
-              isActive ? 'nav-link active' : 'nav-link'
-            }
-          >
-            Login
-          </NavLink>
+          {user ? (
+            <>
+              <span style={{ color: 'white' }}>
+                Bonjour, {user.name}
+              </span>
 
-          <NavLink
-            to="/register"
-            className={({ isActive }) =>
-              isActive ? 'nav-link active' : 'nav-link'
-            }
-          >
-            Register
-          </NavLink>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="nav-link"
+              >
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  isActive ? 'nav-link active' : 'nav-link'
+                }
+              >
+                Login
+              </NavLink>
+
+              <NavLink
+                to="/register"
+                className={({ isActive }) =>
+                  isActive ? 'nav-link active' : 'nav-link'
+                }
+              >
+                Register
+              </NavLink>
+            </>
+          )}
 
         </nav>
       </div>

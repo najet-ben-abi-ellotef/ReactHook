@@ -12,6 +12,8 @@ import NotFound from './pages/NotFound';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
+import ProtectedRoute from './components/ProtectedRoute';
+
 export default function App() {
     return (
         <Routes>
@@ -19,11 +21,25 @@ export default function App() {
 
                 <Route index element={<Accueil />} />
 
-                <Route path="articles" element={<ArticleList />} />
+                <Route
+    path="articles"
+    element={
+        
+            <ArticleList />
+        
+    }
+/>
 
                 <Route path="articles/:id" element={<ArticleDetail />} />
 
-                <Route path="nouveau" element={<ArticleCreate />} />
+                <Route
+                    path="nouveau"
+                    element={
+                        <ProtectedRoute>
+                            <ArticleCreate />
+                        </ProtectedRoute>
+                    }
+                />
 
                 <Route path="login" element={<Login />} />
 

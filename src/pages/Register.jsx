@@ -1,6 +1,8 @@
 
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { loginSuccess } from '../redux/authSlice';
 import api from '../services/api';
 
 export default function Register() {
@@ -15,6 +17,7 @@ export default function Register() {
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -33,19 +36,19 @@ export default function Register() {
                 ...(age !== '' && { age: Number(age) })
             });
 
-            // Enregistrer le token JWT
-            localStorage.setItem('token', res.data.token);
+            // Récupération des informations utilisateur
+            const user = {
+                _id: res.data._id,
+                name: res.data.name,
+                email: res.data.email,
+                role: res.data.role
+            };
 
-            // Enregistrer les informations utilisateur
-            localStorage.setItem(
-                'user',
-                JSON.stringify({
-                    _id: res.data._id,
-                    name: res.data.name,
-                    email: res.data.email,
-                    role: res.data.role
-                })
-            );
+            // Enregistrement dans Redux
+            dispatch(loginSuccess({
+                token: res.data.token,
+                user: user
+            }));
 
             setSuccess('Inscription réussie !');
 
